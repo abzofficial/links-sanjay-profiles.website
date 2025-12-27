@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SANJAY S | Visualist Portfolio</title>
+   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- COLOR VARIABLES --- */
+        :root {
+            --yt-red: #ff0000;
+            --ig-pink: #e1306c;
+            --wa-green: #25d366;
+            --gh-purple: #6e5494;
+            --accent: #00d0ff;
+            --dark-bg: rgba(0, 0, 0, 0.75);
+        }
+
+        /* --- GLOBAL STYLES --- */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            color: white;
+            overflow: hidden;
+            position: relative;
+            background-color: #0f0f0f;
+        }
+
+        /* --- VIDEO BACKGROUND --- */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        /* Video Overlay (Darken) */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4); 
+            z-index: -1;
+        }
+
+        /* --- ENTER SCREEN (NEW) --- */
+        /* This forces the user to interact so audio can play */
+        #enter-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.8s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        #enter-screen h1 {
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        #enter-screen p {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px var(--accent); opacity: 1; }
+            50% { text-shadow: 0 0 25px var(--accent); opacity: 0.7; }
+            100% { text-shadow: 0 0 10px var(--accent); opacity: 1; }
+        }
+
+        /* --- MUSIC CONTROL BUTTON --- */
+        .music-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 100;
+            display: flex; /* Hidden initially, shown after enter */
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            box-shadow: 0 0 15px var(--accent);
+            opacity: 0; /* Hidden until site entered */
+        }
+
+        .spin { animation: spin 3s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- MAIN CONTAINER --- */
+        .container {
+            width: 85%;
+            max-width: 900px;
+            padding: 40px;
+            border-radius: 30px;
+            background: var(--dark-bg);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            opacity: 0;
+            /* Animation is handled by JS now */
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        /* --- PROFILE SECTION --- */
+        .profile { text-align: center; }
+
+        .profile img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 50%;
+            transition: 0.5s;
+            border: 3px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 20px rgba(0, 208, 255, 0.3);
+        }
+
+        .profile img:hover { 
+            transform: scale(1.05) rotate(5deg); 
+            border-color: var(--accent); 
+            box-shadow: 0 0 40px var(--accent);
+        }
+
+        .follow { 
+            font-size: 16px; 
+            text-transform: uppercase; 
+            letter-spacing: 3px; 
+            color: var(--accent); 
+            margin-top: 20px; 
+            margin-bottom: 5px; 
+            font-weight: 700; 
+            text-shadow: 0 0 10px rgba(0, 208, 255, 0.5);
+        }
+
+        .tagline {
+            font-size: 12px; 
+            color: #bbb; 
+            letter-spacing: 1px; 
+            margin-top: 10px;
+            font-family: sans-serif;
+        }
+
+        /* --- RIGHT SIDE WRAPPER --- */
+        .buttons-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 320px;
+        }
+
+        /* --- SEARCH BAR --- */
+        .search-container {
+            width: 100%;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 25px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+            outline: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+       
+        ::placeholder { color: rgba(255,255,255,0.4); }
+
+        .search-input:focus {
+            box-shadow: 0 0 15px var(--accent);
+            background: rgba(0, 0, 0, 0.8);
+            border-color: var(--accent);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.4);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        /* --- BUTTONS --- */
+        #buttonList { display: flex; flex-direction: column; gap: 12px; }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: bold;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: rgba(30, 30, 30, 0.8);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding-left: 30px;
+            gap: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.5s;
+        }
+        button:hover::before { left: 100%; }
+
+        .btn-yt:hover { background: var(--yt-red); border-color: var(--yt-red); box-shadow: 0 0 30px rgba(255, 0, 0, 0.4); }
+        .btn-ig:hover { background: var(--ig-pink); border-color: var(--ig-pink); box-shadow: 0 0 30px rgba(225, 48, 108, 0.4); }
+        .btn-gh:hover { background: var(--gh-purple); border-color: var(--gh-purple); box-shadow: 0 0 30px rgba(110, 84, 148, 0.4); }
+        .btn-wa:hover { background: var(--wa-green); border-color: var(--wa-green); box-shadow: 0 0 30px rgba(37, 211, 102, 0.4); }
+
+        .hidden { display: none !important; }
+
+        @media(max-width: 900px){
+            .container { flex-direction: column; width: 90%; padding: 40px 20px; gap: 30px; }
+            .buttons-wrapper { width: 100%; }
+            .profile img { width: 160px; height: 160px; }
+            button { justify-content: center; padding-left: 0; }
+            .music-btn { bottom: 20px; right: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="enter-screen" onclick="enterSite()">
+        <h1>Tap to Enter</h1>
+        <p>Sound On 🔊</p>
+    </div>
+
+    <audio id="audioPlayer" loop>
+        <source src="music.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="music-btn" onclick="toggleMusic()">
+        <i id="musicIcon" class="fa-solid fa-pause"></i>
+    </div>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="background.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+    </video>
+    
+    <div class="video-overlay"></div>
+    
+    <div class="container" id="mainContainer">
+       
+        <div class="profile">
+            <img src="sanjay.png" alt="SANJAY S Profile">
+            <p class="follow">✨ Creative Visualist ✨</p>
+            <p class="tagline">4K EDITS • ANIME • PEACE</p>
+        </div>
+
+        <div class="buttons-wrapper">
+           
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search links...">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            </div>
+
+            <div id="buttonList">
+               
+                <button class="btn-yt" onclick="window.open('https://youtube.com/@iqh20?si=TAVVk7bMx6Rz2Y0f', '_blank')">
+                    <i class="fa-brands fa-youtube" style="font-size: 20px;"></i> YouTube
+                </button>
+
+                <button class="btn-ig" onclick="window.open('https://www.instagram.com/sanjai.aep?igsh=MWNzNmxjbHczMnF4aw==', '_blank')">
+                    <i class="fa-brands fa-instagram" style="font-size: 20px;"></i> Instagram
+                </button>
+
+                <button class="btn-gh" onclick="window.open('https://github.com/abzofficial', '_blank')">
+                    <i class="fa-brands fa-github" style="font-size: 20px;"></i> GitHub
+                </button>
+
+                <button class="btn-wa" onclick="window.open('https://wa.me/919876543210', '_blank')">
+                    <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> WhatsApp
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- ELEMENTS --- */
+        const enterScreen = document.getElementById('enter-screen');
+        const mainContainer = document.getElementById('mainContainer');
+        const audio = document.getElementById('audioPlayer');
+        const musicBtn = document.querySelector('.music-btn');
+        const musicIcon = document.getElementById('musicIcon');
+        const searchInput = document.getElementById('searchInput');
+        const buttons = document.querySelectorAll('#buttonList button');
+
+        let isPlaying = false;
+
+        /* --- ENTER SITE FUNCTION --- */
+        function enterSite() {
+            // 1. Fade out the enter screen
+            enterScreen.style.opacity = '0';
+            
+            // 2. Wait 0.5s then remove it and show content
+            setTimeout(() => {
+                enterScreen.style.display = 'none';
+                
+                // Show Main Container
+                mainContainer.style.opacity = '1';
+                mainContainer.style.transform = 'translateY(0)';
+                
+                // Show Music Button
+                musicBtn.style.opacity = '1';
+                
+                // 3. PLAY AUDIO
+                audio.volume = 0.5; // Set volume to 50%
+                audio.play();
+                isPlaying = true;
+                musicBtn.classList.add('spin');
+            }, 500);
+        }
+
+        /* --- TOGGLE MUSIC --- */
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicIcon.classList.remove('fa-pause');
+                musicIcon.classList.add('fa-play');
+                musicBtn.classList.remove('spin');
+            } else {
+                audio.play();
+                musicIcon.classList.remove('fa-play');
+                musicIcon.classList.add('fa-pause');
+                musicBtn.classList.add('spin');
+            }
+            isPlaying = !isPlaying;
+        }
+
+        /* --- SEARCH FUNCTION --- */
+        searchInput.addEventListener('keyup', function() {
+            const term = searchInput.value.toLowerCase();
+            buttons.forEach(button => {
+                const text = button.innerText.toLowerCase();
+                if(text.includes(term)) {
+                    button.classList.remove('hidden');
+                    button.style.animation = "fadeIn 0.3s ease-in-out"; 
+                } else {
+                    button.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
